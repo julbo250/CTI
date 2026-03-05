@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CTI Platform — Cyber Threat Intelligence</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #050a0f;
+    --bg2: #080e15;
+    --bg3: #0c1520;
+    --panel: #0d1a26;
+    --border: #1a2d3f;
+    --border2: #1e3347;
+    --accent: #00d4ff;
+    --accent2: #0088cc;
+    --accent3: #00ffaa;
+    --red: #ff3b5c;
+    --orange: #ff8c00;
+    --yellow: #ffd700;
+    --green: #00e87a;
+    --purple: #8b5cf6;
+    --text: #c8dce8;
+    --text2: #7a9bb0;
+    --text3: #4a6a80;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-head: 'Rajdhani', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scanline effect */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* LAYOUT */
+  #app { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    height: 60px;
+    background: rgba(8,14,21,0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    color: var(--bg);
+    animation: pulse-hex 3s infinite;
+  }
+
+  @keyframes pulse-hex {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0,212,255,0.4); }
+    50% { box-shadow: 0 0 20px 4px rgba(0,212,255,0.2); }
+  }
+
+  .logo-text {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(0,212,255,0.5);
+  }
+
+  .logo-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .hstat {
+    text-align: center;
+  }
+
+  .hstat-val {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .hstat-label {
+    font-size: 9px;
+    color: var(--text3);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .hstat.red .hstat-val { color: var(--red); }
+  .hstat.orange .hstat-val { color: var(--orange); }
+  .hstat.green .hstat-val { color: var(--green); }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+    border: 1px solid rgba(0,232,122,0.3);
+    padding: 4px 10px;
+    border-radius: 2px;
+  }
+
+  .live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: blink 1.2s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    gap: 2px;
+    padding: 0 28px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  nav button {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
+  }
+
+  nav button::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+
+  nav button:hover { color: var(--text); }
+  nav button.active { color: var(--accent); }
+  nav button.active::after { transform: scaleX(1); }
+
+  /* MAIN */
+  main { flex: 1; padding: 24px 28px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* PANELS */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,212,255,0.03);
+  }
+
+  .panel-title {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title::before {
+    content: '';
+    width: 3px; height: 14px;
+    background: var(--accent);
+    display: block;
+  }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .mb-20 { margin-bottom: 20px; }
+
+  /* STAT CARDS */
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.cyan::before { background: var(--accent); }
+  .stat-card.red::before { background: var(--red); }
+  .stat-card.orange::before { background: var(--orange); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.purple::before { background: var(--purple); }
+
+  .stat-card:hover { border-color: var(--border2); }
+
+  .stat-num {
+    font-family: var(--font-mono);
+    font-size: 42px;
+    font-weight: bold;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-card.cyan .stat-num { color: var(--accent); }
+  .stat-card.red .stat-num { color: var(--red); }
+  .stat-card.orange .stat-num { color: var(--orange); }
+  .stat-card.green .stat-num { color: var(--green); }
+  .stat-card.purple .stat-num { color: var(--purple); }
+
+  .stat-label {
+    font-family: var(--font-head);
+    font-size: 12px;
+    color: var(--text2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .stat-icon {
+    position: absolute;
+    right: 16px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 36px;
+    opacity: 0.07;
+  }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; }
+
+  thead tr {
+    background: rgba(0,212,255,0.05);
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 10px 16px;
+    text-align: left;
+  }
+
+  td {
+    padding: 10px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(26,45,63,0.5);
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tbody tr {
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  tbody tr:hover { background: rgba(0,212,255,0.04); }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .badge-critical { background: rgba(255,59,92,0.15); color: var(--red); border: 1px solid rgba(255,59,92,0.3); }
+  .badge-high { background: rgba(255,140,0,0.15); color: var(--orange); border: 1px solid rgba(255,140,0,0.3); }
+  .badge-medium { background: rgba(255,215,0,0.15); color: var(--yellow); border: 1px solid rgba(255,215,0,0.3); }
+  .badge-low { background: rgba(0,232,122,0.15); color: var(--green); border: 1px solid rgba(0,232,122,0.3); }
+  .badge-info { background: rgba(0,212,255,0.15); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+  .badge-apt { background: rgba(139,92,246,0.15); color: var(--purple); border: 1px solid rgba(139,92,246,0.3); }
+
+  .type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: rgba(0,212,255,0.08);
+    color: var(--accent2);
+    border: 1px solid rgba(0,212,255,0.15);
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border: none;
+    border-radius: 3px;
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .btn-primary:hover {
+    background: #00b8e0;
+    box-shadow: 0 0 20px rgba(0,212,255,0.4);
+  }
+
+  .btn-danger {
+    background: rgba(255,59,92,0.15);
+    color: var(--red);
+    border: 1px solid rgba(255,59,92,0.3);
+  }
+
+  .btn-danger:hover { background: rgba(255,59,92,0.25); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+
+  .btn-sm { padding: 4px 10px; font-size: 11px; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .form-full { grid-column: 1 / -1; }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  input, select, textarea {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(0,212,255,0.2);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  select option { background: var(--bg3); }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    padding-top: 8px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    width: 640px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 40px rgba(0,212,255,0.05);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg2);
+  }
+
+  .modal-title {
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .modal-close:hover { color: var(--red); }
+
+  .modal-body { padding: 20px; }
+
+  /* SEARCH BAR */
+  .search-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    position: relative;
+  }
+
+  .search-input input {
+    padding-left: 34px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  /* SCORE RING */
+  .score-ring {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: bold;
+    border: 2px solid;
+  }
+
+  .score-ring.critical { color: var(--red); border-color: var(--red); background: rgba(255,59,92,0.1); }
+  .score-ring.high { color: var(--orange); border-color: var(--orange); background: rgba(255,140,0,0.1); }
+  .score-ring.medium { color: var(--yellow); border-color: var(--yellow); background: rgba(255,215,0,0.1); }
+  .score-ring.low { color: var(--green); border-color: var(--green); background: rgba(0,232,122,0.1); }
+
+  /* MITRE MATRIX */
+  .mitre-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .mitre-tactic {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mitre-tactic:hover {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.05);
+  }
+
+  .mitre-tactic.active {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+
+  .mitre-tactic-name {
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .mitre-count {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .mitre-sub {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* SPARKLINE */
+  .sparkline {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 28px;
+  }
+
+  .spark-bar {
+    flex: 1;
+    background: rgba(0,212,255,0.3);
+    border-radius: 1px;
+    transition: background 0.2s;
+    min-height: 2px;
+  }
+
+  .spark-bar.active { background: var(--accent); }
+
+  /* ALERT ROW */
+  .alert-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(26,45,63,0.4);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .alert-row:hover { background: rgba(0,212,255,0.03); }
+  .alert-row:last-child { border-bottom: none; }
+
+  .alert-indicator {
+    width: 4px;
+    align-self: stretch;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .alert-indicator.critical { background: var(--red); }
+  .alert-indicator.high { background: var(--orange); }
+  .alert-indicator.medium { background: var(--yellow); }
+  .alert-indicator.low { background: var(--green); }
+
+  .alert-content { flex: 1; min-width: 0; }
+  .alert-title { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .alert-meta { font-size: 11px; color: var(--text3); font-family: var(--font-mono); margin-top: 2px; }
+  .alert-time { font-family: var(--font-mono); font-size: 11px; color: var(--text3); flex-shrink: 0; }
+
+  /* IOC VALUE */
+  .ioc-value {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent3);
+    background: rgba(0,255,170,0.05);
+    padding: 2px 6px;
+    border-radius: 2px;
+    border: 1px solid rgba(0,255,170,0.1);
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+  }
+
+  /* TIMELINE */
+  .timeline { padding: 16px; }
+
+  .timeline-item {
+    display: flex;
+    gap: 14px;
+    padding-bottom: 20px;
+    position: relative;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 28px;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .timeline-item:last-child::before { display: none; }
+
+  .timeline-dot {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    background: var(--bg3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .timeline-dot.critical { border-color: var(--red); color: var(--red); }
+  .timeline-dot.high { border-color: var(--orange); color: var(--orange); }
+  .timeline-dot.medium { border-color: var(--yellow); color: var(--yellow); }
+  .timeline-dot.info { border-color: var(--accent); color: var(--accent); }
+
+  .timeline-content { flex: 1; }
+  .timeline-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .timeline-time { font-family: var(--font-mono); font-size: 11px; color: var(--text3); }
+  .timeline-desc { font-size: 12px; color: var(--text2); margin-top: 4px; line-height: 1.5; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    padding: 40px;
+    text-align: center;
+    color: var(--text3);
+  }
+
+  .empty-state-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.3; }
+  .empty-state-text { font-family: var(--font-head); font-size: 14px; letter-spacing: 1px; }
+
+  /* FLEX UTILS */
+  .flex { display: flex; }
+  .flex-center { display: flex; align-items: center; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--panel);
+    border: 1px solid var(--border2);
+    border-left: 3px solid var(--accent);
+    padding: 12px 20px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text);
+    z-index: 9999;
+    transform: translateX(120%);
+    transition: transform 0.3s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .toast.show { transform: translateX(0); }
+  .toast.success { border-left-color: var(--green); }
+  .toast.error { border-left-color: var(--red); }
+
+  /* Responsive tweaks */
+  @media (max-width: 900px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .form-grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  /* flicker animation on load */
+  @keyframes flicker {
+    0% { opacity: 0; }
+    10% { opacity: 0.9; }
+    12% { opacity: 0.5; }
+    14% { opacity: 1; }
+    100% { opacity: 1; }
+  }
+
+  #app { animation: flicker 0.4s ease-out; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⬡</div>
+      <div>
+        <div class="logo-text">CTI PLATFORM</div>
+        <div class="logo-sub">CYBER THREAT INTELLIGENCE</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="hstat red">
+        <div class="hstat-val" id="h-critical">0</div>
+        <div class="hstat-label">Critical</div>
+      </div>
+      <div class="hstat orange">
+        <div class="hstat-val" id="h-iocs">0</div>
+        <div class="hstat-label">IOCs</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val" id="h-apts">0</div>
+        <div class="hstat-label">APT Groups</div>
+      </div>
+      <div class="hstat green">
+        <div class="hstat-val" id="h-alerts">0</div>
+        <div class="hstat-label">Alertes</div>
+      </div>
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        LIVE
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <button class="active" onclick="showPage('dashboard')">⬡ Dashboard</button>
+    <button onclick="showPage('iocs')">◈ IOCs</button>
+    <button onclick="showPage('apts')">◎ Groupes APT</button>
+    <button onclick="showPage('alerts')">⚠ Alertes</button>
+    <button onclick="showPage('mitre')">▦ MITRE ATT&CK</button>
+    <button onclick="showPage('timeline')">◷ Timeline</button>
+  </nav>
+
+  <main>
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="grid-4 mb-20">
+        <div class="stat-card cyan">
+          <div class="stat-num" id="s-iocs">0</div>
+          <div class="stat-label">IOCs Total</div>
+          <div class="stat-icon">◈</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-num" id="s-critical">0</div>
+          <div class="stat-label">Critiques</div>
+          <div class="stat-icon">⚑</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-num" id="s-apts">0</div>
+          <div class="stat-label">Groupes APT</div>
+          <div class="stat-icon">◎</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-num" id="s-alerts">0</div>
+          <div class="stat-label">Alertes Actives</div>
+          <div class="stat-icon">⚠</div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-20">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">IOCs Récents</div>
+            <button class="btn btn-primary btn-sm" onclick="showPage('iocs')">Voir tout</button>
+          </div>
+          <div id="dash-iocs-list">
+            <div class="empty-state"><div class="empty-state-icon">◈</div><div class="empty-state-text">Aucun IOC enregistré</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Alertes Actives</div>
+            <button class="btn btn-primary btn-sm" onclick="showPage('alerts')">Voir tout</button>
+          </div>
+          <div id="dash-alerts-list">
+            <div class="empty-state"><div class="empty-state-icon">⚠</div><div class="empty-state-text">Aucune alerte</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Distribution IOC</div>
+          </div>
+          <div style="padding:16px;" id="ioc-distribution"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Sévérité Alertes</div>
+          </div>
+          <div style="padding:16px;" id="alert-severity-chart"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Top APT Actifs</div>
+          </div>
+          <div style="padding:16px;" id="top-apts-chart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IOCs -->
+    <div class="page" id="page-iocs">
+      <div class="flex-between mb-20">
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:700;letter-spacing:2px;color:var(--accent);">◈ INDICATEURS DE COMPROMISSION</div>
+        <div class="flex gap-8">
+          <button class="btn btn-ghost" onclick="openModal('modal-stix-export')" style="border-color:rgba(0,255,170,0.3);color:var(--accent3);">⬇ Export STIX 2.1</button>
+          <button class="btn btn-primary" onclick="openModal('modal-ioc')">+ Ajouter IOC</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Base IOC</div>
+          <div class="flex gap-8">
+            <select id="filter-ioc-type" onchange="renderIOCs()" style="width:140px;padding:4px 8px;font-size:12px;">
+              <option value="">Tous types</option>
+              <option value="ip">IP</option>
+              <option value="domain">Domaine</option>
+              <option value="hash-md5">Hash MD5</option>
+              <option value="hash-sha256">Hash SHA256</option>
+              <option value="url">URL</option>
+              <option value="email">Email</option>
+            </select>
+            <select id="filter-ioc-sev" onchange="renderIOCs()" style="width:130px;padding:4px 8px;font-size:12px;">
+              <option value="">Toutes sévérités</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-bar" style="padding:12px 16px 0;">
+          <div class="search-input" style="flex:1;position:relative;">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-ioc" placeholder="Rechercher IOC..." oninput="renderIOCs()">
+          </div>
+        </div>
+        <div id="ioc-table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Valeur</th>
+                <th>Type</th>
+                <th>Sévérité</th>
+                <th>Score</th>
+                <th>Source</th>
+                <th>APT Associé</th>
+                <th>Ajouté</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ioc-tbody"></tbody>
+          </table>
+          <div id="ioc-empty" class="empty-state" style="display:none;">
+            <div class="empty-state-icon">◈</div>
+            <div class="empty-state-text">Aucun IOC enregistré — Ajoutez votre premier indicateur</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- APTs -->
+    <div class="page" id="page-apts">
+      <div class="flex-between mb-20">
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:700;letter-spacing:2px;color:var(--accent);">◎ GROUPES APT & ACTEURS</div>
+        <button class="btn btn-primary" onclick="openModal('modal-apt')">+ Ajouter Groupe</button>
+      </div>
+
+      <div id="apt-cards-container" class="grid-3"></div>
+      <div id="apt-empty" class="empty-state panel" style="display:none;padding:40px;">
+        <div class="empty-state-icon">◎</div>
+        <div class="empty-state-text">Aucun groupe APT — Ajoutez votre premier acteur</div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="page" id="page-alerts">
+      <div class="flex-between mb-20">
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:700;letter-spacing:2px;color:var(--accent);">⚠ ALERTES & INCIDENTS</div>
+        <button class="btn btn-primary" onclick="openModal('modal-alert')">+ Créer Alerte</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Fil d'Alertes</div>
+          <div class="flex gap-8">
+            <select id="filter-alert-sev" onchange="renderAlerts()" style="width:130px;padding:4px 8px;font-size:12px;">
+              <option value="">Toutes</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select id="filter-alert-status" onchange="renderAlerts()" style="width:130px;padding:4px 8px;font-size:12px;">
+              <option value="">Tous statuts</option>
+              <option value="open">Ouverte</option>
+              <option value="investigating">En cours</option>
+              <option value="closed">Fermée</option>
+            </select>
+          </div>
+        </div>
+        <div id="alerts-list"></div>
+        <div id="alert-empty" class="empty-state" style="display:none;padding:40px;">
+          <div class="empty-state-icon">⚠</div>
+          <div class="empty-state-text">Aucune alerte active</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MITRE -->
+    <div class="page" id="page-mitre">
+      <div class="flex-between mb-20">
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:700;letter-spacing:2px;color:var(--accent);">▦ MITRE ATT&CK FRAMEWORK</div>
+        <button class="btn btn-primary" onclick="openModal('modal-ttp')">+ Ajouter TTP</button>
+      </div>
+
+      <div class="panel mb-20">
+        <div class="panel-header">
+          <div class="panel-title">Tactiques Couvertes</div>
+        </div>
+        <div class="mitre-grid" id="mitre-tactics"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">TTPs Enregistrés</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID Technique</th>
+              <th>Nom</th>
+              <th>Tactique</th>
+              <th>Groupe APT</th>
+              <th>Fréquence</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ttp-tbody"></tbody>
+        </table>
+        <div id="ttp-empty" class="empty-state" style="display:none;padding:40px;">
+          <div class="empty-state-icon">▦</div>
+          <div class="empty-state-text">Aucun TTP enregistré</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="page" id="page-timeline">
+      <div class="flex-between mb-20">
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:700;letter-spacing:2px;color:var(--accent);">◷ TIMELINE DES ÉVÉNEMENTS</div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Flux Chronologique</div>
+        </div>
+        <div class="timeline" id="timeline-content"></div>
+        <div id="timeline-empty" class="empty-state" style="display:none;padding:40px;">
+          <div class="empty-state-icon">◷</div>
+          <div class="empty-state-text">Aucun événement — Ajoutez des IOCs ou des alertes</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL IOC -->
+<div class="modal-overlay" id="modal-ioc">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">◈ Ajouter un IOC</div>
+      <button class="modal-close" onclick="closeModal('modal-ioc')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label>Valeur IOC *</label>
+          <input type="text" id="ioc-value" placeholder="192.168.1.1 / evil.com / d41d8cd...">
+        </div>
+        <div class="form-group">
+          <label>Type *</label>
+          <select id="ioc-type">
+            <option value="ip">Adresse IP</option>
+            <option value="domain">Domaine</option>
+            <option value="hash-md5">Hash MD5</option>
+            <option value="hash-sha256">Hash SHA256</option>
+            <option value="url">URL</option>
+            <option value="email">Email</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Sévérité *</label>
+          <select id="ioc-severity">
+            <option value="critical">🔴 Critical</option>
+            <option value="high">🟠 High</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Score de confiance (0-100)</label>
+          <input type="number" id="ioc-score" min="0" max="100" value="75">
+        </div>
+        <div class="form-group">
+          <label>Source</label>
+          <input type="text" id="ioc-source" placeholder="VirusTotal, MISP, Intern...">
+        </div>
+        <div class="form-group">
+          <label>Groupe APT associé</label>
+          <select id="ioc-apt">
+            <option value="">— Aucun —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Campagne</label>
+          <input type="text" id="ioc-campaign" placeholder="Nom de la campagne">
+        </div>
+        <div class="form-group">
+          <label>Tags (virgule-séparés)</label>
+          <input type="text" id="ioc-tags" placeholder="ransomware, c2, phishing">
+        </div>
+        <div class="form-group form-full">
+          <label>Description</label>
+          <textarea id="ioc-desc" placeholder="Contexte, comportement observé..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="saveIOC()">✓ Enregistrer</button>
+        <button class="btn btn-ghost" onclick="closeModal('modal-ioc')">Annuler</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL APT -->
+<div class="modal-overlay" id="modal-apt">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">◎ Ajouter un Groupe APT</div>
+      <button class="modal-close" onclick="closeModal('modal-apt')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nom du groupe *</label>
+          <input type="text" id="apt-name" placeholder="APT28, Lazarus Group...">
+        </div>
+        <div class="form-group">
+          <label>Alias</label>
+          <input type="text" id="apt-alias" placeholder="Fancy Bear, COZY BEAR...">
+        </div>
+        <div class="form-group">
+          <label>Origine supposée</label>
+          <input type="text" id="apt-origin" placeholder="Russie, Chine, Iran...">
+        </div>
+        <div class="form-group">
+          <label>Niveau de menace</label>
+          <select id="apt-threat">
+            <option value="critical">🔴 Critical</option>
+            <option value="high">🟠 High</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Secteurs ciblés</label>
+          <input type="text" id="apt-sectors" placeholder="Gouvernement, Finance, Énergie...">
+        </div>
+        <div class="form-group">
+          <label>Actif depuis</label>
+          <input type="text" id="apt-since" placeholder="2014">
+        </div>
+        <div class="form-group">
+          <label>Motivations</label>
+          <select id="apt-motivation">
+            <option value="espionage">Espionnage</option>
+            <option value="financial">Financière</option>
+            <option value="sabotage">Sabotage</option>
+            <option value="hacktivism">Hacktivisme</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Lien MITRE (G-ID)</label>
+          <input type="text" id="apt-mitre-id" placeholder="G0007">
+        </div>
+        <div class="form-group form-full">
+          <label>Description</label>
+          <textarea id="apt-desc" placeholder="Historique, campagnes connues, outils utilisés..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="saveAPT()">✓ Enregistrer</button>
+        <button class="btn btn-ghost" onclick="closeModal('modal-apt')">Annuler</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ALERT -->
+<div class="modal-overlay" id="modal-alert">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚠ Créer une Alerte</div>
+      <button class="modal-close" onclick="closeModal('modal-alert')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label>Titre *</label>
+          <input type="text" id="alert-title" placeholder="Détection malware C2, Scan de port...">
+        </div>
+        <div class="form-group">
+          <label>Sévérité *</label>
+          <select id="alert-severity">
+            <option value="critical">🔴 Critical</option>
+            <option value="high" selected>🟠 High</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Statut</label>
+          <select id="alert-status">
+            <option value="open">Ouverte</option>
+            <option value="investigating">En investigation</option>
+            <option value="closed">Fermée</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Source</label>
+          <input type="text" id="alert-source" placeholder="SIEM, EDR, IDS...">
+        </div>
+        <div class="form-group">
+          <label>Système / IP affecté</label>
+          <input type="text" id="alert-asset" placeholder="192.168.1.10, srv-web-01">
+        </div>
+        <div class="form-group">
+          <label>APT suspecté</label>
+          <select id="alert-apt">
+            <option value="">— Inconnu —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>IOC déclencheur</label>
+          <input type="text" id="alert-ioc" placeholder="hash, IP, domaine...">
+        </div>
+        <div class="form-group">
+          <label>MITRE ATT&CK Technique</label>
+          <input type="text" id="alert-mitre" placeholder="T1566, T1059.001...">
+        </div>
+        <div class="form-group form-full">
+          <label>Description</label>
+          <textarea id="alert-desc" placeholder="Détails de l'événement, contexte, actions recommandées..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="saveAlert()">✓ Créer Alerte</button>
+        <button class="btn btn-ghost" onclick="closeModal('modal-alert')">Annuler</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TTP -->
+<div class="modal-overlay" id="modal-ttp">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">▦ Ajouter un TTP</div>
+      <button class="modal-close" onclick="closeModal('modal-ttp')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ID Technique *</label>
+          <input type="text" id="ttp-id" placeholder="T1566.001">
+        </div>
+        <div class="form-group">
+          <label>Nom *</label>
+          <input type="text" id="ttp-name" placeholder="Spearphishing Attachment">
+        </div>
+        <div class="form-group">
+          <label>Tactique *</label>
+          <select id="ttp-tactic">
+            <option value="Reconnaissance">Reconnaissance</option>
+            <option value="Resource Development">Resource Development</option>
+            <option value="Initial Access">Initial Access</option>
+            <option value="Execution">Execution</option>
+            <option value="Persistence">Persistence</option>
+            <option value="Privilege Escalation">Privilege Escalation</option>
+            <option value="Defense Evasion">Defense Evasion</option>
+            <option value="Credential Access">Credential Access</option>
+            <option value="Discovery">Discovery</option>
+            <option value="Lateral Movement">Lateral Movement</option>
+            <option value="Collection">Collection</option>
+            <option value="Command & Control">Command & Control</option>
+            <option value="Exfiltration">Exfiltration</option>
+            <option value="Impact">Impact</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Groupe APT</label>
+          <select id="ttp-apt">
+            <option value="">— Non attribué —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fréquence observée</label>
+          <select id="ttp-freq">
+            <option value="frequent">Fréquent</option>
+            <option value="occasional" selected>Occasionnel</option>
+            <option value="rare">Rare</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Plateforme</label>
+          <input type="text" id="ttp-platform" placeholder="Windows, Linux, macOS...">
+        </div>
+        <div class="form-group form-full">
+          <label>Description</label>
+          <textarea id="ttp-desc" placeholder="Comment cette technique est utilisée..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="saveTTP()">✓ Enregistrer</button>
+        <button class="btn btn-ghost" onclick="closeModal('modal-ttp')">Annuler</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL STIX EXPORT -->
+<div class="modal-overlay" id="modal-stix-export">
+  <div class="modal" style="width:700px;">
+    <div class="modal-header">
+      <div class="modal-title">⬇ Export STIX 2.1</div>
+      <button class="modal-close" onclick="closeModal('modal-stix-export')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+        <div class="form-group">
+          <label>Filtrer par sévérité</label>
+          <select id="stix-filter-sev" onchange="generateStixPreview()">
+            <option value="">Toutes</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Filtrer par type IOC</label>
+          <select id="stix-filter-type" onchange="generateStixPreview()">
+            <option value="">Tous</option>
+            <option value="ip">IP</option>
+            <option value="domain">Domaine</option>
+            <option value="hash-md5">Hash MD5</option>
+            <option value="hash-sha256">Hash SHA256</option>
+            <option value="url">URL</option>
+            <option value="email">Email</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Inclure relations APT</label>
+          <select id="stix-include-apt" onchange="generateStixPreview()">
+            <option value="yes">Oui — Threat Actor + Relationships</option>
+            <option value="no">Non — IOCs uniquement</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Identité source (organisation)</label>
+          <input type="text" id="stix-org" value="CTI Platform" oninput="generateStixPreview()" placeholder="Mon SOC / CERT-FR...">
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <label>Aperçu STIX 2.1 Bundle</label>
+          <span id="stix-count-label" style="font-family:var(--font-mono);font-size:12px;color:var(--accent3);"></span>
+        </div>
+        <div style="position:relative;">
+          <textarea id="stix-preview" readonly
+            style="height:300px;font-size:11px;line-height:1.5;background:var(--bg);border-color:var(--border2);color:var(--accent3);font-family:var(--font-mono);width:100%;"
+          ></textarea>
+          <button onclick="copyStix()" class="btn btn-ghost btn-sm"
+            style="position:absolute;top:8px;right:8px;border-color:rgba(0,212,255,0.3);">⎘ Copier</button>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="downloadStix()" style="background:var(--accent3);color:var(--bg);">⬇ Télécharger .json</button>
+        <button class="btn btn-ghost" onclick="generateStixPreview()">↺ Actualiser</button>
+        <button class="btn btn-ghost" onclick="closeModal('modal-stix-export')">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DATABASE (IndexedDB-based persistence)
+// ============================================================
+const DB_NAME = 'cti_platform';
+const DB_VER = 1;
+let db;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('iocs')) d.createObjectStore('iocs', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('apts')) d.createObjectStore('apts', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('alerts')) d.createObjectStore('alerts', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('ttps')) d.createObjectStore('ttps', { keyPath: 'id' });
+    };
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = e => reject(e);
+  });
+}
+
+function dbGetAll(store) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbPut(store, obj) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).put(obj);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbDelete(store, id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).delete(id);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+// ============================================================
+// STATE
+// ============================================================
+let iocs = [], apts = [], alerts = [], ttps = [];
+
+async function loadAll() {
+  iocs = await dbGetAll('iocs');
+  apts = await dbGetAll('apts');
+  alerts = await dbGetAll('alerts');
+  ttps = await dbGetAll('ttps');
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function now() { return new Date().toISOString(); }
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const btns = document.querySelectorAll('nav button');
+  const idx = { dashboard: 0, iocs: 1, apts: 2, alerts: 3, mitre: 4, timeline: 5 };
+  btns[idx[name]].classList.add('active');
+  renderPage(name);
+}
+
+function renderPage(name) {
+  updateHeaderStats();
+  if (name === 'dashboard') renderDashboard();
+  else if (name === 'iocs') renderIOCs();
+  else if (name === 'apts') renderAPTs();
+  else if (name === 'alerts') renderAlerts();
+  else if (name === 'mitre') renderMitre();
+  else if (name === 'timeline') renderTimeline();
+}
+
+// ============================================================
+// HEADER STATS
+// ============================================================
+function updateHeaderStats() {
+  const critical = alerts.filter(a => a.severity === 'critical' && a.status !== 'closed').length;
+  document.getElementById('h-critical').textContent = critical;
+  document.getElementById('h-iocs').textContent = iocs.length;
+  document.getElementById('h-apts').textContent = apts.length;
+  document.getElementById('h-alerts').textContent = alerts.filter(a => a.status !== 'closed').length;
+  document.getElementById('s-iocs').textContent = iocs.length;
+  document.getElementById('s-critical').textContent = iocs.filter(i => i.severity === 'critical').length;
+  document.getElementById('s-apts').textContent = apts.length;
+  document.getElementById('s-alerts').textContent = alerts.filter(a => a.status !== 'closed').length;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  // Recent IOCs
+  const recentIOCs = [...iocs].sort((a,b) => b.created.localeCompare(a.created)).slice(0, 5);
+  const iocList = document.getElementById('dash-iocs-list');
+  if (recentIOCs.length === 0) {
+    iocList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">◈</div><div class="empty-state-text">Aucun IOC enregistré</div></div>';
+  } else {
+    iocList.innerHTML = recentIOCs.map(ioc => `
+      <div class="alert-row">
+        <div class="alert-indicator ${ioc.severity}"></div>
+        <div class="alert-content">
+          <div class="ioc-value">${esc(ioc.value)}</div>
+          <div class="alert-meta">${ioc.type.toUpperCase()} • Score: ${ioc.score}</div>
+        </div>
+        <span class="badge badge-${ioc.severity}">${ioc.severity}</span>
+      </div>`).join('');
+  }
+
+  // Recent Alerts
+  const recentAlerts = [...alerts].filter(a=>a.status!=='closed').sort((a,b)=>b.created.localeCompare(a.created)).slice(0,5);
+  const alertList = document.getElementById('dash-alerts-list');
+  if (recentAlerts.length === 0) {
+    alertList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠</div><div class="empty-state-text">Aucune alerte active</div></div>';
+  } else {
+    alertList.innerHTML = recentAlerts.map(a => `
+      <div class="alert-row">
+        <div class="alert-indicator ${a.severity}"></div>
+        <div class="alert-content">
+          <div class="alert-title">${esc(a.title)}</div>
+          <div class="alert-meta">${esc(a.source||'—')} • ${statusLabel(a.status)}</div>
+        </div>
+        <span class="badge badge-${a.severity}">${a.severity}</span>
+      </div>`).join('');
+  }
+
+  renderBarChart('ioc-distribution', countBy(iocs, 'type'), ['#00d4ff','#00ffaa','#8b5cf6','#ff8c00','#ffd700','#ff3b5c']);
+  renderBarChart('alert-severity-chart', countBy(alerts, 'severity'), ['#ff3b5c','#ff8c00','#ffd700','#00e87a']);
+  renderBarChart('top-apts-chart',
+    Object.fromEntries(apts.slice(0,5).map(a => [a.name, iocs.filter(i=>i.apt===a.id).length + alerts.filter(al=>al.apt===a.id).length + 1])),
+    ['#8b5cf6','#00d4ff','#ff3b5c','#00ffaa','#ff8c00']
+  );
+}
+
+function countBy(arr, key) {
+  return arr.reduce((acc, item) => { acc[item[key]] = (acc[item[key]]||0)+1; return acc; }, {});
+}
+
+function renderBarChart(containerId, data, colors) {
+  const el = document.getElementById(containerId);
+  const entries = Object.entries(data);
+  if (entries.length === 0) {
+    el.innerHTML = '<div style="color:var(--text3);font-size:12px;text-align:center;padding:20px;">Pas de données</div>';
+    return;
+  }
+  const max = Math.max(...entries.map(([,v])=>v), 1);
+  el.innerHTML = entries.map(([k,v], i) => `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="width:90px;font-size:11px;color:var(--text2);font-family:var(--font-mono);text-overflow:ellipsis;overflow:hidden;white-space:nowrap;flex-shrink:0;">${esc(k)}</div>
+      <div style="flex:1;background:var(--bg3);height:18px;border-radius:2px;overflow:hidden;">
+        <div style="height:100%;width:${(v/max*100)}%;background:${colors[i%colors.length]};border-radius:2px;transition:width 0.5s;"></div>
+      </div>
+      <div style="width:24px;text-align:right;font-size:12px;font-family:var(--font-mono);color:var(--text2);">${v}</div>
+    </div>`).join('');
+}
+
+// ============================================================
+// IOCs
+// ============================================================
+function renderIOCs() {
+  const search = (document.getElementById('search-ioc')?.value||'').toLowerCase();
+  const typeF = document.getElementById('filter-ioc-type')?.value||'';
+  const sevF = document.getElementById('filter-ioc-sev')?.value||'';
+
+  let filtered = iocs.filter(ioc => {
+    if (typeF && ioc.type !== typeF) return false;
+    if (sevF && ioc.severity !== sevF) return false;
+    if (search && !ioc.value.toLowerCase().includes(search) && !(ioc.description||'').toLowerCase().includes(search)) return false;
+    return true;
+  }).sort((a,b) => b.created.localeCompare(a.created));
+
+  const tbody = document.getElementById('ioc-tbody');
+  const empty = document.getElementById('ioc-empty');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  tbody.innerHTML = filtered.map(ioc => {
+    const aptName = apts.find(a=>a.id===ioc.apt)?.name||'—';
+    const scoreClass = ioc.score >= 80 ? 'critical' : ioc.score >= 60 ? 'high' : ioc.score >= 40 ? 'medium' : 'low';
+    return `<tr>
+      <td><span class="ioc-value">${esc(ioc.value)}</span></td>
+      <td><span class="type-badge">${esc(ioc.type)}</span></td>
+      <td><span class="badge badge-${ioc.severity}">${ioc.severity}</span></td>
+      <td><div class="score-ring ${scoreClass}">${ioc.score}</div></td>
+      <td style="color:var(--text2);font-size:12px;">${esc(ioc.source||'—')}</td>
+      <td>${aptName !== '—' ? `<span class="badge badge-apt">${esc(aptName)}</span>` : '<span style="color:var(--text3)">—</span>'}</td>
+      <td style="color:var(--text3);font-family:var(--font-mono);font-size:11px;">${fmtDate(ioc.created)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteItem('iocs','${ioc.id}')">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+async function saveIOC() {
+  const value = document.getElementById('ioc-value').value.trim();
+  if (!value) { showToast('Valeur IOC requise', 'error'); return; }
+  const ioc = {
+    id: uid(), value,
+    type: document.getElementById('ioc-type').value,
+    severity: document.getElementById('ioc-severity').value,
+    score: parseInt(document.getElementById('ioc-score').value)||75,
+    source: document.getElementById('ioc-source').value.trim(),
+    apt: document.getElementById('ioc-apt').value,
+    campaign: document.getElementById('ioc-campaign').value.trim(),
+    tags: document.getElementById('ioc-tags').value.trim(),
+    description: document.getElementById('ioc-desc').value.trim(),
+    created: now()
+  };
+  await dbPut('iocs', ioc);
+  iocs.push(ioc);
+  closeModal('modal-ioc');
+  resetForm(['ioc-value','ioc-score','ioc-source','ioc-campaign','ioc-tags','ioc-desc']);
+  renderPage('iocs');
+  showToast('IOC ajouté avec succès', 'success');
+}
+
+// ============================================================
+// APTs
+// ============================================================
+function renderAPTs() {
+  const container = document.getElementById('apt-cards-container');
+  const empty = document.getElementById('apt-empty');
+  if (apts.length === 0) {
+    container.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  container.innerHTML = apts.map(apt => {
+    const iocCount = iocs.filter(i=>i.apt===apt.id).length;
+    const alertCount = alerts.filter(a=>a.apt===apt.id).length;
+    const ttpCount = ttps.filter(t=>t.apt===apt.id).length;
+    return `
+    <div class="panel" style="overflow:visible;">
+      <div style="padding:16px;border-bottom:1px solid var(--border);">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="font-family:var(--font-head);font-size:18px;font-weight:700;color:var(--text);letter-spacing:1px;">${esc(apt.name)}</div>
+            ${apt.alias ? `<div style="font-size:12px;color:var(--text3);font-family:var(--font-mono);margin-top:2px;">${esc(apt.alias)}</div>` : ''}
+          </div>
+          <span class="badge badge-${apt.threat}">${apt.threat}</span>
+        </div>
+        ${apt.origin ? `<div style="margin-top:10px;font-size:12px;color:var(--text2);">🌍 <strong>Origine:</strong> ${esc(apt.origin)}</div>` : ''}
+        ${apt.sectors ? `<div style="margin-top:4px;font-size:12px;color:var(--text2);">🎯 <strong>Cibles:</strong> ${esc(apt.sectors)}</div>` : ''}
+        ${apt.motivation ? `<div style="margin-top:4px;font-size:12px;color:var(--text2);">⚡ <strong>Motivation:</strong> ${motivLabel(apt.motivation)}</div>` : ''}
+        ${apt.mitreId ? `<div style="margin-top:4px;font-size:12px;color:var(--accent);font-family:var(--font-mono);">▦ ${esc(apt.mitreId)}</div>` : ''}
+        ${apt.description ? `<div style="margin-top:10px;font-size:12px;color:var(--text2);line-height:1.5;border-top:1px solid var(--border);padding-top:10px;">${esc(apt.description).substring(0,150)}${apt.description.length>150?'...':''}</div>` : ''}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border);">
+        <div style="padding:12px;text-align:center;border-right:1px solid var(--border);">
+          <div style="font-family:var(--font-mono);font-size:22px;font-weight:bold;color:var(--accent);">${iocCount}</div>
+          <div style="font-size:10px;color:var(--text3);letter-spacing:1px;">IOCs</div>
+        </div>
+        <div style="padding:12px;text-align:center;border-right:1px solid var(--border);">
+          <div style="font-family:var(--font-mono);font-size:22px;font-weight:bold;color:var(--orange);">${alertCount}</div>
+          <div style="font-size:10px;color:var(--text3);letter-spacing:1px;">Alertes</div>
+        </div>
+        <div style="padding:12px;text-align:center;">
+          <div style="font-family:var(--font-mono);font-size:22px;font-weight:bold;color:var(--purple);">${ttpCount}</div>
+          <div style="font-size:10px;color:var(--text3);letter-spacing:1px;">TTPs</div>
+        </div>
+      </div>
+      <div style="padding:10px 16px;display:flex;gap:8px;">
+        <button class="btn btn-danger btn-sm" onclick="deleteItem('apts','${apt.id}')">✕ Supprimer</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function saveAPT() {
+  const name = document.getElementById('apt-name').value.trim();
+  if (!name) { showToast('Nom du groupe requis', 'error'); return; }
+  const apt = {
+    id: uid(), name,
+    alias: document.getElementById('apt-alias').value.trim(),
+    origin: document.getElementById('apt-origin').value.trim(),
+    threat: document.getElementById('apt-threat').value,
+    sectors: document.getElementById('apt-sectors').value.trim(),
+    since: document.getElementById('apt-since').value.trim(),
+    motivation: document.getElementById('apt-motivation').value,
+    mitreId: document.getElementById('apt-mitre-id').value.trim(),
+    description: document.getElementById('apt-desc').value.trim(),
+    created: now()
+  };
+  await dbPut('apts', apt);
+  apts.push(apt);
+  closeModal('modal-apt');
+  resetForm(['apt-name','apt-alias','apt-origin','apt-sectors','apt-since','apt-mitre-id','apt-desc']);
+  renderPage('apts');
+  updateAPTSelects();
+  showToast('Groupe APT ajouté', 'success');
+}
+
+// ============================================================
+// ALERTS
+// ============================================================
+function renderAlerts() {
+  const sevF = document.getElementById('filter-alert-sev')?.value||'';
+  const statusF = document.getElementById('filter-alert-status')?.value||'';
+  let filtered = alerts.filter(a => {
+    if (sevF && a.severity !== sevF) return false;
+    if (statusF && a.status !== statusF) return false;
+    return true;
+  }).sort((a,b) => b.created.localeCompare(a.created));
+
+  const list = document.getElementById('alerts-list');
+  const empty = document.getElementById('alert-empty');
+
+  if (filtered.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  list.innerHTML = filtered.map(a => {
+    const aptName = apts.find(x=>x.id===a.apt)?.name||'';
+    return `
+    <div class="alert-row">
+      <div class="alert-indicator ${a.severity}"></div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+          <span class="badge badge-${a.severity}">${a.severity.toUpperCase()}</span>
+          <span style="font-size:13px;font-weight:500;color:var(--text);">${esc(a.title)}</span>
+          <span style="margin-left:auto;">${statusBadge(a.status)}</span>
+        </div>
+        <div style="display:flex;gap:16px;font-size:11px;color:var(--text3);font-family:var(--font-mono);">
+          ${a.source?`<span>📡 ${esc(a.source)}</span>`:''}
+          ${a.asset?`<span>🖥 ${esc(a.asset)}</span>`:''}
+          ${aptName?`<span class="badge badge-apt" style="font-size:10px;">${esc(aptName)}</span>`:''}
+          ${a.mitre?`<span style="color:var(--accent);">▦ ${esc(a.mitre)}</span>`:''}
+        </div>
+        ${a.description?`<div style="font-size:12px;color:var(--text2);margin-top:4px;">${esc(a.description).substring(0,120)}${a.description.length>120?'...':''}</div>`:''}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+        <div class="alert-time">${fmtDate(a.created)}</div>
+        <div style="display:flex;gap:4px;">
+          ${a.status!=='closed'?`<button class="btn btn-ghost btn-sm" onclick="closeAlert('${a.id}')">✓ Clore</button>`:''}
+          <button class="btn btn-danger btn-sm" onclick="deleteItem('alerts','${a.id}')">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function saveAlert() {
+  const title = document.getElementById('alert-title').value.trim();
+  if (!title) { showToast('Titre requis', 'error'); return; }
+  const alert = {
+    id: uid(), title,
+    severity: document.getElementById('alert-severity').value,
+    status: document.getElementById('alert-status').value,
+    source: document.getElementById('alert-source').value.trim(),
+    asset: document.getElementById('alert-asset').value.trim(),
+    apt: document.getElementById('alert-apt').value,
+    ioc: document.getElementById('alert-ioc').value.trim(),
+    mitre: document.getElementById('alert-mitre').value.trim(),
+    description: document.getElementById('alert-desc').value.trim(),
+    created: now()
+  };
+  await dbPut('alerts', alert);
+  alerts.push(alert);
+  closeModal('modal-alert');
+  resetForm(['alert-title','alert-source','alert-asset','alert-ioc','alert-mitre','alert-desc']);
+  renderPage('alerts');
+  showToast('Alerte créée', 'success');
+}
+
+async function closeAlert(id) {
+  const a = alerts.find(x=>x.id===id);
+  if (a) { a.status = 'closed'; await dbPut('alerts', a); renderPage('alerts'); showToast('Alerte close', 'success'); }
+}
+
+// ============================================================
+// MITRE ATT&CK
+// ============================================================
+const MITRE_TACTICS = [
+  'Reconnaissance','Resource Development','Initial Access','Execution',
+  'Persistence','Privilege Escalation','Defense Evasion','Credential Access',
+  'Discovery','Lateral Movement','Collection','Command & Control','Exfiltration','Impact'
+];
+
+function renderMitre() {
+  const tacticsEl = document.getElementById('mitre-tactics');
+  tacticsEl.innerHTML = MITRE_TACTICS.map(tactic => {
+    const count = ttps.filter(t=>t.tactic===tactic).length;
+    return `<div class="mitre-tactic ${count>0?'active':''}">
+      <div class="mitre-tactic-name">${tactic.split(' ').join('<br>')}</div>
+      <div class="mitre-count">${count}</div>
+      <div class="mitre-sub">technique${count!==1?'s':''}</div>
+    </div>`;
+  }).join('');
+
+  const tbody = document.getElementById('ttp-tbody');
+  const empty = document.getElementById('ttp-empty');
+  if (ttps.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  tbody.innerHTML = ttps.map(t => {
+    const aptName = apts.find(a=>a.id===t.apt)?.name||'—';
+    const freqColor = t.freq==='frequent' ? 'var(--red)' : t.freq==='occasional' ? 'var(--orange)' : 'var(--text3)';
+    return `<tr>
+      <td><span style="font-family:var(--font-mono);color:var(--accent);font-size:13px;">${esc(t.techId)}</span></td>
+      <td style="font-weight:500;">${esc(t.name)}</td>
+      <td><span class="badge badge-info" style="font-size:10px;">${esc(t.tactic)}</span></td>
+      <td>${aptName!=='—'?`<span class="badge badge-apt">${esc(aptName)}</span>`:'<span style="color:var(--text3)">—</span>'}</td>
+      <td><span style="color:${freqColor};font-family:var(--font-mono);font-size:12px;">${t.freq}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteItem('ttps','${t.id}')">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+async function saveTTP() {
+  const techId = document.getElementById('ttp-id').value.trim();
+  const name = document.getElementById('ttp-name').value.trim();
+  if (!techId || !name) { showToast('ID et Nom requis', 'error'); return; }
+  const ttp = {
+    id: uid(), techId, name,
+    tactic: document.getElementById('ttp-tactic').value,
+    apt: document.getElementById('ttp-apt').value,
+    freq: document.getElementById('ttp-freq').value,
+    platform: document.getElementById('ttp-platform').value.trim(),
+    description: document.getElementById('ttp-desc').value.trim(),
+    created: now()
+  };
+  await dbPut('ttps', ttp);
+  ttps.push(ttp);
+  closeModal('modal-ttp');
+  resetForm(['ttp-id','ttp-name','ttp-platform','ttp-desc']);
+  renderPage('mitre');
+  showToast('TTP enregistré', 'success');
+}
+
+// ============================================================
+// TIMELINE
+// ============================================================
+function renderTimeline() {
+  const events = [
+    ...iocs.map(i => ({ type: 'ioc', date: i.created, title: `IOC ajouté: ${i.value}`, desc: `Type: ${i.type} • Sévérité: ${i.severity} • Score: ${i.score}`, sev: i.severity })),
+    ...alerts.map(a => ({ type: 'alert', date: a.created, title: `Alerte: ${a.title}`, desc: `Source: ${a.source||'?'} • Statut: ${statusLabel(a.status)}`, sev: a.severity })),
+    ...apts.map(a => ({ type: 'apt', date: a.created, title: `Groupe ajouté: ${a.name}`, desc: `Origine: ${a.origin||'?'} • Menace: ${a.threat}`, sev: 'info' })),
+    ...ttps.map(t => ({ type: 'ttp', date: t.created, title: `TTP: ${t.techId} – ${t.name}`, desc: `Tactique: ${t.tactic}`, sev: 'info' }))
+  ].sort((a,b) => b.date.localeCompare(a.date));
+
+  const el = document.getElementById('timeline-content');
+  const empty = document.getElementById('timeline-empty');
+  if (events.length === 0) { el.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  const icon = { ioc: '◈', alert: '⚠', apt: '◎', ttp: '▦' };
+  el.innerHTML = events.slice(0, 50).map(e => `
+    <div class="timeline-item">
+      <div class="timeline-dot ${e.sev === 'info' ? 'info' : e.sev}">${icon[e.type]}</div>
+      <div class="timeline-content">
+        <div class="timeline-title">${esc(e.title)}</div>
+        <div class="timeline-time">${fmtDate(e.date)}</div>
+        <div class="timeline-desc">${esc(e.desc)}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openModal(id) {
+  updateAPTSelects();
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-stix-export') generateStixPreview();
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+function updateAPTSelects() {
+  const opts = '<option value="">— Aucun —</option>' + apts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  ['ioc-apt','alert-apt','ttp-apt'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { const cur = el.value; el.innerHTML = opts; if (cur) el.value = cur; }
+  });
+}
+
+// ============================================================
+// DELETE
+// ============================================================
+async function deleteItem(store, id) {
+  await dbDelete(store, id);
+  if (store === 'iocs') iocs = iocs.filter(x=>x.id!==id);
+  else if (store === 'apts') apts = apts.filter(x=>x.id!==id);
+  else if (store === 'alerts') alerts = alerts.filter(x=>x.id!==id);
+  else if (store === 'ttps') ttps = ttps.filter(x=>x.id!==id);
+  const activePage = document.querySelector('.page.active')?.id.replace('page-','');
+  renderPage(activePage);
+  showToast('Élément supprimé', 'success');
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function resetForm(ids) {
+  ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+}
+
+function statusLabel(s) {
+  return { open: 'Ouverte', investigating: 'En cours', closed: 'Fermée' }[s] || s;
+}
+
+function statusBadge(s) {
+  const map = { open: 'badge-red', investigating: 'badge-high', closed: 'badge-info' };
+  return `<span class="badge ${map[s]||'badge-info'}" style="font-size:10px;">${statusLabel(s)}</span>`;
+}
+
+function motivLabel(m) {
+  return { espionage:'Espionnage', financial:'Financière', sabotage:'Sabotage', hacktivism:'Hacktivisme' }[m]||m;
+}
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ============================================================
+// STIX 2.1 EXPORT
+// ============================================================
+
+// Map IOC type → STIX pattern + indicator type
+function iocToStix(ioc, identityId) {
+  const stixId = `indicator--${crypto.randomUUID()}`;
+  const created = ioc.created;
+  const modified = ioc.created;
+
+  // Build STIX pattern per IOC type
+  let pattern = '';
+  let indicatorTypes = [];
+  let name = '';
+
+  switch (ioc.type) {
+    case 'ip':
+      pattern = `[ipv4-addr:value = '${ioc.value}']`;
+      indicatorTypes = ['malicious-activity'];
+      name = `Malicious IP: ${ioc.value}`;
+      break;
+    case 'domain':
+      pattern = `[domain-name:value = '${ioc.value}']`;
+      indicatorTypes = ['malicious-activity'];
+      name = `Malicious Domain: ${ioc.value}`;
+      break;
+    case 'hash-md5':
+      pattern = `[file:hashes.MD5 = '${ioc.value}']`;
+      indicatorTypes = ['malicious-activity'];
+      name = `Malicious File MD5: ${ioc.value}`;
+      break;
+    case 'hash-sha256':
+      pattern = `[file:hashes.'SHA-256' = '${ioc.value}']`;
+      indicatorTypes = ['malicious-activity'];
+      name = `Malicious File SHA256: ${ioc.value}`;
+      break;
+    case 'url':
+      pattern = `[url:value = '${ioc.value}']`;
+      indicatorTypes = ['malicious-activity'];
+      name = `Malicious URL: ${ioc.value}`;
+      break;
+    case 'email':
+      pattern = `[email-message:from_ref.value = '${ioc.value}']`;
+      indicatorTypes = ['malicious-activity'];
+      name = `Malicious Email: ${ioc.value}`;
+      break;
+    default:
+      pattern = `[artifact:mime_type = 'application/octet-stream']`;
+      indicatorTypes = ['unknown'];
+      name = ioc.value;
+  }
+
+  // Confidence: score 0–100 → STIX confidence 0–100
+  const confidence = ioc.score || 50;
+
+  // Severity → labels
+  const severityLabel = {
+    critical: 'high-severity',
+    high: 'high-severity',
+    medium: 'medium-severity',
+    low: 'low-severity'
+  }[ioc.severity] || 'unknown';
+
+  const obj = {
+    type: 'indicator',
+    spec_version: '2.1',
+    id: stixId,
+    created: created,
+    modified: modified,
+    name: name,
+    description: ioc.description || `IOC of type ${ioc.type} with severity ${ioc.severity}`,
+    pattern: pattern,
+    pattern_type: 'stix',
+    pattern_version: '2.1',
+    valid_from: created,
+    indicator_types: indicatorTypes,
+    confidence: confidence,
+    labels: [ioc.severity, severityLabel, ioc.type].filter(Boolean),
+    created_by_ref: identityId,
+    external_references: ioc.source ? [{
+      source_name: ioc.source,
+      description: `Source: ${ioc.source}`
+    }] : [],
+    custom_properties: {}
+  };
+
+  if (ioc.campaign) obj['x_cti_campaign'] = ioc.campaign;
+  if (ioc.tags) obj['x_cti_tags'] = ioc.tags.split(',').map(t => t.trim()).filter(Boolean);
+
+  // Remove empty arrays
+  if (!obj.external_references.length) delete obj.external_references;
+
+  return obj;
+}
+
+function aptToThreatActor(apt, identityId) {
+  const taId = `threat-actor--${crypto.randomUUID()}`;
+  const motivMap = {
+    espionage: 'espionage',
+    financial: 'financial-gain',
+    sabotage: 'disruption',
+    hacktivism: 'ideology'
+  };
+  return {
+    type: 'threat-actor',
+    spec_version: '2.1',
+    id: taId,
+    created: apt.created,
+    modified: apt.created,
+    name: apt.name,
+    description: apt.description || `APT group: ${apt.name}`,
+    aliases: apt.alias ? [apt.alias] : [],
+    threat_actor_types: ['nation-state'],
+    sophistication: apt.threat === 'critical' || apt.threat === 'high' ? 'advanced' : 'intermediate',
+    primary_motivation: motivMap[apt.motivation] || 'unknown',
+    labels: [apt.threat, apt.origin].filter(Boolean),
+    created_by_ref: identityId,
+    external_references: apt.mitreId ? [{
+      source_name: 'mitre-attack',
+      external_id: apt.mitreId,
+      url: `https://attack.mitre.org/groups/${apt.mitreId}/`
+    }] : []
+  };
+}
+
+function buildStixBundle() {
+  const sevF = document.getElementById('stix-filter-sev').value;
+  const typeF = document.getElementById('stix-filter-type').value;
+  const includeApt = document.getElementById('stix-include-apt').value === 'yes';
+  const orgName = document.getElementById('stix-org').value.trim() || 'CTI Platform';
+
+  // Identity object (source org)
+  const identityId = `identity--${crypto.randomUUID()}`;
+  const identityObj = {
+    type: 'identity',
+    spec_version: '2.1',
+    id: identityId,
+    created: new Date().toISOString(),
+    modified: new Date().toISOString(),
+    name: orgName,
+    identity_class: 'organization'
+  };
+
+  // Filter IOCs
+  let filteredIOCs = iocs.filter(ioc => {
+    if (sevF && ioc.severity !== sevF) return false;
+    if (typeF && ioc.type !== typeF) return false;
+    return true;
+  });
+
+  // Build indicators
+  const indicators = filteredIOCs.map(ioc => iocToStix(ioc, identityId));
+
+  // Map ioc.id → stix indicator id
+  const iocIdMap = {};
+  filteredIOCs.forEach((ioc, i) => { iocIdMap[ioc.id] = indicators[i].id; });
+
+  const objects = [identityObj, ...indicators];
+  const relationships = [];
+
+  if (includeApt) {
+    // Collect APTs referenced by filtered IOCs
+    const referencedAptIds = [...new Set(filteredIOCs.map(i => i.apt).filter(Boolean))];
+    const referencedApts = apts.filter(a => referencedAptIds.includes(a.id));
+
+    const threatActors = referencedApts.map(apt => aptToThreatActor(apt, identityId));
+    const aptIdMap = {};
+    referencedApts.forEach((apt, i) => { aptIdMap[apt.id] = threatActors[i].id; });
+
+    objects.push(...threatActors);
+
+    // Relationships: threat-actor → indicator (uses)
+    filteredIOCs.forEach(ioc => {
+      if (ioc.apt && aptIdMap[ioc.apt] && iocIdMap[ioc.id]) {
+        relationships.push({
+          type: 'relationship',
+          spec_version: '2.1',
+          id: `relationship--${crypto.randomUUID()}`,
+          created: new Date().toISOString(),
+          modified: new Date().toISOString(),
+          relationship_type: 'uses',
+          source_ref: aptIdMap[ioc.apt],
+          target_ref: iocIdMap[ioc.id],
+          created_by_ref: identityId
+        });
+      }
+    });
+  }
+
+  objects.push(...relationships);
+
+  return {
+    type: 'bundle',
+    id: `bundle--${crypto.randomUUID()}`,
+    spec_version: '2.1',
+    objects: objects
+  };
+}
+
+function generateStixPreview() {
+  const bundle = buildStixBundle();
+  const json = JSON.stringify(bundle, null, 2);
+  document.getElementById('stix-preview').value = json;
+
+  const nb = bundle.objects.filter(o => o.type === 'indicator').length;
+  const nbApt = bundle.objects.filter(o => o.type === 'threat-actor').length;
+  const nbRel = bundle.objects.filter(o => o.type === 'relationship').length;
+  document.getElementById('stix-count-label').textContent =
+    `${nb} indicator${nb!==1?'s':''} · ${nbApt} threat-actor${nbApt!==1?'s':''} · ${nbRel} relationship${nbRel!==1?'s':''}`;
+}
+
+function downloadStix() {
+  const bundle = buildStixBundle();
+  const json = JSON.stringify(bundle, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  a.href = url;
+  a.download = `cti-iocs-stix21-${ts}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Bundle STIX 2.1 téléchargé', 'success');
+}
+
+function copyStix() {
+  const txt = document.getElementById('stix-preview').value;
+  if (!txt) { showToast('Rien à copier', 'error'); return; }
+  navigator.clipboard.writeText(txt).then(() => showToast('Bundle copié dans le presse-papier', 'success'));
+}
+
+// ============================================================
+// INIT
+// ============================================================
+(async () => {
+  db = await openDB();
+  await loadAll();
+  updateAPTSelects();
+  renderPage('dashboard');
+})();
+</script>
+</body>
+</html>
